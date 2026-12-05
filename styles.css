@@ -1,0 +1,225 @@
+.workspace-leaf-content[data-type="webviewer"] .view-header .papertrail-save-page {
+  display: inline-flex;
+  gap: var(--size-4-1);
+  width: auto;
+  white-space: nowrap;
+}
+
+.papertrail-save-page-label {
+  font-size: var(--font-ui-smaller);
+}
+
+.papertrail-save-page[aria-busy="true"] {
+  opacity: 0.6;
+}
+
+.papertrail-research-view {
+  container: papertrail-research / inline-size;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: var(--size-4-4);
+}
+
+.papertrail-search {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--size-4-3);
+  margin-bottom: var(--size-4-4);
+}
+
+.papertrail-search label {
+  display: grid;
+  flex: 1 1 20rem;
+  min-width: 0;
+  gap: var(--size-4-1);
+}
+
+.papertrail-search label span {
+  font-size: var(--font-ui-small);
+  font-weight: var(--font-semibold);
+}
+
+.papertrail-search input {
+  width: 100%;
+}
+
+.papertrail-search-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--size-4-2);
+}
+
+.papertrail-key-hint {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.papertrail-research-content {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(245px, 1fr);
+  align-items: start;
+  gap: var(--size-4-4);
+}
+
+.papertrail-research-results {
+  min-width: 0;
+  max-height: clamp(380px, 60vh, 650px);
+  overflow-y: auto;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-m);
+  padding: var(--size-4-3);
+  overflow-wrap: anywhere;
+}
+
+.papertrail-research-results h2 {
+  margin: 0;
+  font-size: var(--font-ui-medium);
+}
+
+.papertrail-research-results [role="status"] {
+  color: var(--text-muted);
+  margin: var(--size-4-1) 0;
+}
+
+.papertrail-project-results {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.papertrail-project-results li {
+  padding: var(--size-4-2) 0;
+  border-bottom: 1px solid var(--background-modifier-border);
+}
+
+.papertrail-project-results .papertrail-result-link {
+  height: auto;
+  max-width: 100%;
+  box-shadow: none;
+  background: transparent;
+  padding: 0;
+  color: var(--text-accent);
+  white-space: normal;
+  text-align: start;
+}
+
+.papertrail-match-score {
+  margin-inline-start: var(--size-4-2);
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+}
+
+.papertrail-match-reason {
+  margin: var(--size-4-1) 0 0;
+  color: var(--text-muted);
+}
+
+.papertrail-graph {
+  position: relative;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-m);
+  background: radial-gradient(ellipse at center,
+    color-mix(in srgb, var(--interactive-accent) 6%, var(--background-primary)),
+    var(--background-primary) 76%);
+}
+
+.papertrail-graph .graph-tools {
+  display: flex;
+  gap: var(--size-2-1);
+  position: absolute;
+  inset-block-start: var(--size-4-3);
+  inset-inline-end: var(--size-4-3);
+  z-index: 1;
+  margin: 0;
+  padding: var(--size-2-1);
+  background: var(--background-primary);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-m);
+}
+
+.papertrail-graph .graph-tools button {
+  width: var(--input-height);
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--text-muted);
+}
+
+.papertrail-graph .graph-tools button:hover,
+.papertrail-graph .graph-tools button:focus-visible {
+  background: var(--background-modifier-hover);
+  color: var(--text-normal);
+}
+
+.papertrail-graph svg {
+  display: block;
+  width: 100%;
+  height: clamp(350px, 60vh, 640px);
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+}
+
+@container papertrail-research (max-width: 780px) {
+  .papertrail-research-content { grid-template-columns: minmax(0, 1fr); }
+  .papertrail-research-results { max-height: none; }
+  .papertrail-graph svg { height: clamp(310px, 54vh, 540px); }
+}
+
+.papertrail-graph svg.dragging,
+.papertrail-graph svg.dragging .node { cursor: grabbing; }
+
+.papertrail-graph .edge {
+  stroke: color-mix(in srgb, var(--text-muted) 60%, var(--interactive-accent));
+  stroke-opacity: var(--papertrail-link-opacity, 0.13);
+  pointer-events: none;
+}
+
+.papertrail-graph .edge.bright { stroke: var(--interactive-accent); stroke-opacity: 0.68; }
+.papertrail-graph .edge.dim { stroke-opacity: 0.035; }
+.papertrail-graph .edge.search-muted { stroke-opacity: 0.035; }
+.papertrail-graph .edge.search-match {
+  stroke: var(--interactive-accent);
+  stroke-opacity: 0.76;
+  stroke-width: 1.5;
+}
+.papertrail-graph .edge.search-match.bright { stroke-opacity: 0.96; }
+.papertrail-graph .node { cursor: pointer; }
+.papertrail-graph .node.dim,
+.papertrail-graph .node.search-muted { opacity: 0.24; }
+.papertrail-graph .node-target { fill: none; stroke: none; pointer-events: all; }
+.papertrail-graph .node-halo { fill: var(--interactive-accent); opacity: 0; pointer-events: none; }
+.papertrail-graph .node-dot {
+  fill: color-mix(in srgb, var(--interactive-accent) 40%, var(--background-primary));
+  stroke: color-mix(in srgb, var(--interactive-accent) 74%, var(--text-muted));
+  stroke-width: 0.9;
+}
+
+.papertrail-graph .node.featured .node-dot {
+  fill: color-mix(in srgb, var(--interactive-accent) 74%, var(--background-primary));
+}
+
+.papertrail-graph .node.active .node-halo,
+.papertrail-graph .node.selected .node-halo,
+.papertrail-graph .node.search-match .node-halo,
+.papertrail-graph .node:focus-visible .node-halo { opacity: 0.24; }
+
+.papertrail-graph .node.neighbor .node-dot { fill: var(--background-primary); stroke: var(--interactive-accent); }
+.papertrail-graph .node.active .node-dot,
+.papertrail-graph .node.selected .node-dot,
+.papertrail-graph .node.search-match .node-dot,
+.papertrail-graph .node:focus-visible .node-dot { fill: var(--interactive-accent); stroke: var(--background-primary); stroke-width: 1.4; }
+.papertrail-graph .node text {
+  fill: var(--text-normal);
+  stroke: var(--background-primary);
+  stroke-width: 3.5px;
+  paint-order: stroke;
+  font-size: 13px;
+  font-weight: var(--font-medium);
+  pointer-events: none;
+}
+
+.papertrail-graph .node.active text,
+.papertrail-graph .node.selected text,
+.papertrail-graph .node.search-match text { fill: var(--text-accent); font-weight: var(--font-semibold); }

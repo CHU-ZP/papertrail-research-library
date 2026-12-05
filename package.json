@@ -1,0 +1,13 @@
+{
+  "name": "papertrail-research-library",
+  "version": "0.2.5",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "build": "esbuild src/main.mjs --bundle --platform=neutral --format=cjs --external:obsidian --target=es2022 --outfile=main.js",
+    "test": "node --test test/*.test.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.27.0"
+  }
+}

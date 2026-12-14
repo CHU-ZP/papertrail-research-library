@@ -4,6 +4,7 @@ import { PaperTrailSettings, ResearchView, TAG_GRAPH } from './ai-ui.mjs';
 import { captureLink } from './capture.mjs';
 import { mergeLibrary, parseLibrary, projectAiTags } from './library.mjs';
 import { groupProjects, identify } from './projects.mjs';
+import { registerReading } from './reading.mjs';
 import { ProjectNotes } from './vault.mjs';
 import { currentWebPage, registerWebViewerAction } from './web-viewer.mjs';
 
@@ -69,6 +70,7 @@ export default class PaperTrailPlugin extends Plugin {
     const stored = await this.loadData();
     this.entries = stored?.entries?.length ? parseLibrary(stored.entries) : [];
     this.settings = { deepSeekSecret: '', autoTag: true, ...stored?.settings };
+    this.highlights = Array.isArray(stored?.highlights) ? stored.highlights : [];
     this.queue = Promise.resolve();
     this.aiLifetime = new AbortController();
     this.pendingTags = new Map();
@@ -80,6 +82,11 @@ export default class PaperTrailPlugin extends Plugin {
     this.addCommand({ id: 'import', name: '导入旧文献库', callback: () => this.importDialog() });
     this.addCommand({ id: 'capture', name: '粘贴链接入库', callback: () => this.captureDialog() });
     this.addCommand({ id: 'search', name: 'AI 语义搜索', callback: () => this.openResearch(true).catch(error => new Notice(error.message)) });
+    this.addCommand({ id: 'compact-notes', name: '精简已有项目笔记属性', callback: () => {
+      this.enqueue(() => this.notes.compact(this.entries)).then(count => {
+        new Notice(count ? `已精简 ${count} 篇项目笔记的属性。` : '项目笔记的属性已是精简格式。');
+      }).catch(error => new Notice(error.message));
+    } });
     this.addCommand({ id: 'tag-graph', name: '打开 3D 标签图谱', callback: () => this.openResearch().catch(error => new Notice(error.message)) });
     this.addCommand({ id: 'ai-tags', name: '为当前项目生成 AI 标签', checkCallback: checking => {
       const file = this.app.workspace.getActiveViewOfType(MarkdownView)?.file;
@@ -92,6 +99,7 @@ export default class PaperTrailPlugin extends Plugin {
     } });
     this.addRibbonIcon('network', '打开 PaperTrail 图谱与搜索', () => this.openResearch().catch(error => new Notice(error.message)));
     registerWebViewerAction(this, (view, button) => this.saveBrowserPage(view, button));
+    registerReading(this);
   }
 
   enqueue(operation) {
@@ -100,10 +108,19 @@ export default class PaperTrailPlugin extends Plugin {
     return result;
   }
 
+  saveState(patch) {
+    return this.saveData({ version: 2, entries: this.entries, settings: this.settings, highlights: this.highlights, ...patch });
+  }
+
+  async saveHighlights(highlights) {
+    await this.saveState({ highlights });
+    this.highlights = highlights;
+  }
+
   updateSettings(patch) {
     return this.enqueue(async () => {
       const settings = { ...this.settings, ...patch };
-      await this.saveData({ version: 2, entries: this.entries, settings });
+      await this.saveState({ settings });
       this.settings = settings;
       for (const leaf of this.app.workspace.getLeavesOfType(TAG_GRAPH)) leaf.view.refreshSearchAvailability?.();
     });
@@ -176,7 +193,7 @@ export default class PaperTrailPlugin extends Plugin {
   async saveEntries(incoming) {
     const next = mergeLibrary(this.entries, incoming);
     if (JSON.stringify(next) !== JSON.stringify(this.entries)) {
-      await this.saveData({ version: 2, entries: next, settings: this.settings });
+      await this.saveState({ entries: next });
       this.entries = next;
     }
     const result = await this.notes.sync(this.entries);

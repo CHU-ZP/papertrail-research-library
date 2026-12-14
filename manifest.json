@@ -1,9 +1,9 @@
 {
   "id": "papertrail-research-library",
   "name": "PaperTrail Research Library",
-  "version": "0.2.5",
+  "version": "0.3.1",
   "minAppVersion": "1.11.4",
-  "description": "Collect research links and explore project notes with AI tags, search, and a 3D tag graph.",
+  "description": "Collect research links, connect PDF highlights to reading notes, and explore projects with AI tags and a 3D tag graph.",
   "author": "PaperTrail",
   "isDesktopOnly": false
 }

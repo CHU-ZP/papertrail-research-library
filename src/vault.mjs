@@ -1,4 +1,4 @@
-import { BASE, LIBRARY_VIEW, noteBody, noteFilename, originalBaseWithAi, planNotes, PROJECTS, projectFields, ROOT } from './library.mjs';
+import { BASE, LIBRARY_VIEW, noteBody, noteFilename, originalBaseWithAi, planNotes, PROJECTS, projectFields, redundantFields, ROOT } from './library.mjs';
 
 export class ProjectNotes {
   constructor(app, readFields, serializeFields) {
@@ -10,8 +10,13 @@ export class ProjectNotes {
 
   async createFolder(path) {
     const folder = this.vault.getAbstractFileByPath(path);
-    if (!folder) await this.vault.createFolder(path);
-    else if (!Array.isArray(folder.children)) throw new Error(`“${path}”已经被同名文件占用。`);
+    if (Array.isArray(folder?.children)) return;
+    if (folder) throw new Error(`“${path}”已经被同名文件占用。`);
+    try {
+      await this.vault.createFolder(path);
+    } catch (error) {
+      if (!Array.isArray(this.vault.getAbstractFileByPath(path)?.children)) throw error;
+    }
   }
 
   async base() {
@@ -30,10 +35,10 @@ export class ProjectNotes {
       const indexed = this.app.metadataCache.getFileCache(file)?.frontmatter;
       if (!file.path.startsWith(`${PROJECTS}/`) && typeof indexed?.papertrail_project_id !== 'string') continue;
       const fields = this.readFields(await this.vault.read(file));
-      if (fields.papertrail_active !== true || typeof fields.papertrail_project_id !== 'string' ||
-          !Array.isArray(fields.papertrail_source_ids)) continue;
-      notes.push({ file, path: file.path, fields, id: fields.papertrail_project_id,
-        sourceIds: fields.papertrail_source_ids });
+      if (fields.papertrail_active !== true || typeof fields.papertrail_project_id !== 'string') continue;
+      const id = fields.papertrail_project_id;
+      const sourceIds = fields.papertrail_source_ids;
+      notes.push({ file, path: file.path, fields, id, sourceIds: Array.isArray(sourceIds) ? sourceIds : [id] });
     }
     return notes;
   }
@@ -47,13 +52,31 @@ export class ProjectNotes {
     return this.vault.create(path, `---\n${this.serializeFields(fields).trimEnd()}\n---\n\n${noteBody(project)}`);
   }
 
-  async updateFields(note, fields) {
-    if (Object.entries(fields).every(([key, value]) =>
-      JSON.stringify(note.fields[key]) === JSON.stringify(value))) return false;
+  async updateFields(note, fields, project, syncSources = false) {
+    const removeSourceList = syncSources && !fields.papertrail_source_ids;
+    if (!(removeSourceList && 'papertrail_source_ids' in note.fields) &&
+        (!project || !redundantFields(note.fields, project).length)) {
+      if (Object.entries(fields).every(([key, value]) =>
+        JSON.stringify(note.fields[key]) === JSON.stringify(value))) return false;
+    }
     await this.app.fileManager.processFrontMatter(note.file, frontmatter => {
+      if (project) {
+        for (const key of redundantFields(frontmatter, project)) delete frontmatter[key];
+      }
+      if (removeSourceList) delete frontmatter.papertrail_source_ids;
       Object.assign(frontmatter, fields);
     });
     return true;
+  }
+
+  async compact(entries) {
+    const plan = planNotes(entries, await this.currentNotes());
+    let updated = 0;
+    for (const project of plan.projects) {
+      const note = plan.assigned.get(project.id);
+      if (note && await this.updateFields(note, {}, project)) updated++;
+    }
+    return updated;
   }
 
   async sync(entries) {
@@ -69,7 +92,7 @@ export class ProjectNotes {
       const note = plan.assigned.get(project.id);
       let file = note?.file;
       if (note) {
-        if (await this.updateFields(note, fields)) updated++;
+        if (await this.updateFields(note, fields, project, true)) updated++;
       } else {
         file = await this.createNote(project, fields);
         created++;

@@ -139,19 +139,36 @@ export function planNotes(entries, notes) {
 
 export function projectFields(project) {
   const links = type => project.links.filter(source => source.type === type).map(source => source.url);
-  const aiTags = projectAiTags(project);
-  return {
+  const sourceIds = project.resources.map(source => source.id);
+  const fields = {
     papertrail_project_id: project.id,
     papertrail_active: true,
-    papertrail_title: project.title,
-    papertrail_source_ids: project.resources.map(source => source.id),
+  };
+  const lists = {
+    papertrail_source_ids: sourceIds.length > 1 ? sourceIds : [],
     papertrail_tags: [...new Set(project.resources.flatMap(source => source.tags))],
-    ...(aiTags.length ? { papertrail_ai_tags: aiTags } : {}),
-    papertrail_authors: project.authors,
+    papertrail_ai_tags: projectAiTags(project),
     papertrail_arxiv: links('arxiv'),
     papertrail_github: links('github'),
     papertrail_websites: links('website'),
   };
+  for (const [key, value] of Object.entries(lists)) {
+    if (value.length) fields[key] = value;
+  }
+  return fields;
+}
+
+export function redundantFields(current, project) {
+  const fields = [];
+  if (current.papertrail_title === project.title) fields.push('papertrail_title');
+  if (JSON.stringify(current.papertrail_authors) === JSON.stringify(project.authors)) fields.push('papertrail_authors');
+  if (current.papertrail_source_ids?.length === 1 && current.papertrail_source_ids[0] === current.papertrail_project_id) {
+    fields.push('papertrail_source_ids');
+  }
+  for (const key of ['papertrail_tags', 'papertrail_ai_tags', 'papertrail_arxiv', 'papertrail_github', 'papertrail_websites']) {
+    if (Array.isArray(current[key]) && !current[key].length) fields.push(key);
+  }
+  return fields;
 }
 
 export function projectAiTags(project) {

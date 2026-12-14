@@ -11,6 +11,18 @@ The plugin interface is in Simplified Chinese. This guide gives English translat
 - Run **Paste Link to Library** from the command palette and enter an HTTPS link to an arXiv paper, GitHub repository, or project website. PaperTrail looks up public metadata and opens the associated project note. If the site blocks the request, PaperTrail saves the link on its own.
 - Run **Import Previous Library** and select a JSON export from PaperTrail. The import preserves the original tags and relationships between sources. Importing the same file again reuses your existing notes. If a new source connects two existing projects, the library table shows the primary note and the other note keeps its body and links to the primary note in its properties.
 
+## PDF highlights and reading notes
+
+1. In a project note, run **Open the current project's PDF** from the command palette. PaperTrail reuses arXiv PDFs in `Attachments/arXiv` and downloads the PDF if needed. You can also open a PDF from your vault directly in Obsidian.
+2. Select text and click **Link to reading notes**. If the PDF matches multiple projects, choose a project note.
+3. Enter a title and click **Save and open note**. PaperTrail adds a level-three heading under **阅读笔记** and opens the editor so you can write below it. Enter the title of an existing heading to link another selection to that topic.
+
+Click a highlight to jump to its heading. PaperTrail saves the association in its plugin data, so each topic appears as an ordinary Markdown heading. Run **Convert old PDF annotations to reading-note headings** to keep your previous annotations as text under headings.
+
+## Project note properties
+
+New project notes show tags and source links when available, along with the fields PaperTrail uses to identify the project. The library keeps the original titles and authors. Run **Simplify existing project note properties** to remove empty PaperTrail fields and copies of information already stored in the library. This command preserves the note body and custom properties.
+
 ## AI tags, search, and graph
 
 - In **Settings → PaperTrail Research Library**, choose or add a DeepSeek API key in Obsidian's keychain. With automatic tagging enabled, PaperTrail generates AI tags for new projects that have public metadata. To tag an existing project, open its note and run **Generate AI Tags for Current Project**. PaperTrail stores the original tags and AI tags in separate note properties.

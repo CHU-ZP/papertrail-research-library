@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { captureLink } from '../src/capture.mjs';
-import { mergeLibrary, parseLibrary, planNotes, projectFields } from '../src/library.mjs';
+import { mergeLibrary, parseLibrary, planNotes, projectFields, redundantFields } from '../src/library.mjs';
 import { identify } from '../src/projects.mjs';
 import { ProjectNotes } from '../src/vault.mjs';
 
@@ -75,4 +75,31 @@ test('项目合并保留旧笔记的正文，重试不重复创建项目', async
   assert.equal(vault.getMarkdownFiles().length, 2);
   assert.equal(oldNotes.filter(file => fields(file.content).papertrail_active).length, 1);
   for (const file of oldNotes) assert.match(file.content, /用户的手写笔记。/);
+});
+
+
+test('单一来源的笔记省去重复属性，同时保留手工属性和图谱标签', () => {
+  const [project] = planNotes(parseLibrary([source(paper, {
+    title: 'Paper title', authors: ['Author'], tags: labels,
+  })]), []).projects;
+  const current = {
+    papertrail_project_id: project.id,
+    papertrail_active: true,
+    papertrail_source_ids: [project.id],
+    papertrail_title: project.title,
+    papertrail_authors: ['Author'],
+    papertrail_websites: [],
+    papertrail_github: ['https://github.com/user/project'],
+    my_rating: 5,
+  };
+  assert.deepEqual(projectFields(project), {
+    papertrail_project_id: project.id,
+    papertrail_active: true,
+    papertrail_tags: labels,
+    papertrail_arxiv: [paper.url],
+  });
+  assert.deepEqual(redundantFields(current, project), [
+    'papertrail_title', 'papertrail_authors', 'papertrail_source_ids', 'papertrail_websites',
+  ]);
+  assert.ok(!redundantFields({ ...current, papertrail_authors: ['My edit'] }, project).includes('papertrail_authors'));
 });
